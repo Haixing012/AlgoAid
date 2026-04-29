@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, Optional
 from fastapi import APIRouter, Depends, Body
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,6 +6,8 @@ from app.database import get_db
 from app.schemas.quiz import QuizSubmitRequest
 from app.services.quiz_service import generate_questions, submit_answers
 from app.services.assessment_service import evaluate_knowledge
+from app.auth.deps import get_optional_user
+from app.models.user import User
 
 router = APIRouter(prefix="/api/quiz", tags=["答题引擎"])
 
@@ -32,9 +34,10 @@ async def generate_quiz(
 async def submit_quiz(
     body: QuizSubmitRequest,
     db: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_optional_user),
 ):
     """提交答案并评分"""
-    result = await submit_answers(body.session_id, body.answers, db)
+    result = await submit_answers(body.session_id, body.answers, db, user_id=user.id if user else None)
     return result
 
 
@@ -44,9 +47,10 @@ async def submit_and_evaluate(
     topic_id: int = Body(...),
     answers: Dict[int, str] = Body(...),
     db: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_optional_user),
 ):
     """提交答案、评分并生成 AI 评估"""
-    result = await submit_answers(session_id, answers, db)
+    result = await submit_answers(session_id, answers, db, user_id=user.id if user else None)
 
     # 生成 AI 评估
     assessment = await evaluate_knowledge(

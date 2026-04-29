@@ -15,6 +15,7 @@ async def evaluate_knowledge(
     total: int,
     results: List[dict],
     db: AsyncSession,
+    user_id: Optional[int] = None,
 ) -> dict:
     """评估用户知识水平"""
     topic_result = await db.execute(select(Topic).where(Topic.id == topic_id))
@@ -56,6 +57,7 @@ async def evaluate_knowledge(
         record = AssessmentRecord(
             topic_id=topic_id,
             session_id=session_id,
+            user_id=user_id,
             overall_score=percentage,
             weakness_areas=assessment_data.get("weakness_areas", []),
             knowledge_level=level,
@@ -82,10 +84,12 @@ async def evaluate_knowledge(
         raise Exception(f"评估失败: {str(e)}")
 
 
-async def get_assessment_history(topic_id: Optional[int] = None, db: Optional[AsyncSession] = None):
+async def get_assessment_history(topic_id: Optional[int] = None, db: Optional[AsyncSession] = None, user_id: Optional[int] = None):
     """获取评估历史"""
     query = select(AssessmentRecord).order_by(desc(AssessmentRecord.created_at))
-    if topic_id:
+    if user_id:
+        query = query.where(AssessmentRecord.user_id == user_id)
+    elif topic_id:
         query = query.where(AssessmentRecord.topic_id == topic_id)
     result = await db.execute(query)
     records = result.scalars().all()

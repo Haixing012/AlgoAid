@@ -82,6 +82,7 @@ async def submit_answers(
     session_id: str,
     answers: Dict[int, str],
     db: AsyncSession,
+    user_id: Optional[int] = None,
 ) -> dict:
     """提交答案并评分"""
     question_ids = list(answers.keys())
@@ -106,6 +107,7 @@ async def submit_answers(
             selected_answer=selected,
             is_correct=is_correct,
             session_id=session_id,
+            user_id=user_id,
         )
         db.add(user_answer)
 
@@ -126,7 +128,7 @@ async def submit_answers(
             result_item["error_reason"] = error_reason
 
             # 保存到错题本
-            await _save_to_error_notebook(question, selected, error_reason, db)
+            await _save_to_error_notebook(question, selected, error_reason, db, user_id=user_id)
 
         results.append(result_item)
 
@@ -161,14 +163,13 @@ async def _save_to_error_notebook(
     user_answer: str,
     error_reason: str,
     db: AsyncSession,
+    user_id: Optional[int] = None,
 ):
     """保存错题到错题本（若已存在则累加错误次数）"""
-    result = await db.execute(
-        select(ErrorNotebook).where(
-            ErrorNotebook.topic_id == question.topic_id,
-            ErrorNotebook.question_text == question.question_text,
-        )
-    )
+    filters = [ErrorNotebook.topic_id == question.topic_id, ErrorNotebook.question_text == question.question_text]
+    if user_id:
+        filters.append(ErrorNotebook.user_id == user_id)
+    result = await db.execute(select(ErrorNotebook).where(*filters))
     existing = result.scalar_one_or_none()
 
     if existing:
@@ -188,5 +189,6 @@ async def _save_to_error_notebook(
             error_reason=error_reason,
             error_count=1,
             last_error_at=datetime.now(),
+            user_id=user_id,
         )
         db.add(entry)

@@ -24,6 +24,7 @@ class UserAnswer(Base):
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     question_id: Mapped[int] = mapped_column(sa.Integer, sa.ForeignKey("quiz_questions.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(sa.Integer, sa.ForeignKey("users.id"), nullable=True, comment="用户ID")
     selected_answer: Mapped[str] = mapped_column(sa.String(10), nullable=False, comment="用户选择的答案")
     is_correct: Mapped[bool] = mapped_column(sa.Boolean, nullable=False, comment="是否正确")
     session_id: Mapped[str] = mapped_column(sa.String(64), nullable=False, comment="会话ID")

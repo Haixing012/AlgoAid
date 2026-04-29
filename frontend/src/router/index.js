@@ -32,11 +32,35 @@ const routes = [
     name: 'Assessment',
     component: () => import('../views/AssessmentPage.vue'),
   },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('../views/LoginPage.vue'),
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('../views/RegisterPage.vue'),
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+  const authPages = ['Login', 'Register']
+  if (!token && !authPages.includes(to.name)) {
+    if (to.name !== 'Home') {
+      next({ name: 'Login', query: { redirect: to.fullPath } })
+    } else {
+      next()
+    }
+  } else {
+    next()
+  }
 })
 
 export default router

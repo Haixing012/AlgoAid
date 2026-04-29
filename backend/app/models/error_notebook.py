@@ -10,6 +10,7 @@ class ErrorNotebook(Base):
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     topic_id: Mapped[int] = mapped_column(sa.Integer, sa.ForeignKey("topics.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(sa.Integer, sa.ForeignKey("users.id"), nullable=True, comment="用户ID")
     question_text: Mapped[str] = mapped_column(sa.Text, nullable=False, comment="题目文本")
     options: Mapped[dict] = mapped_column(JSON, nullable=False, comment="选项 JSON")
     correct_answer: Mapped[str] = mapped_column(sa.String(10), nullable=False, comment="正确答案")

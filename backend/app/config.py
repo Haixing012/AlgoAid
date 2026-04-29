@@ -7,6 +7,10 @@ class Settings(BaseSettings):
     deepseek_api_key: str = ""
     deepseek_model: str = "deepseek-chat"
 
+    # JWT
+    jwt_secret_key: str = "algoaid-secret-key-change-in-production"
+    jwt_algorithm: str = "HS256"
+
     # MySQL
     mysql_host: str = "47.119.20.247"
     mysql_port: int = 3308

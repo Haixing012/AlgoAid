@@ -117,7 +117,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 0;
+  padding: 16px 16px;
+  margin: 0 -16px;
   position: sticky;
   top: 0;
   background: linear-gradient(135deg, #FFF8F0 0%, #FFE8E8 50%, #F0E8FF 100%);

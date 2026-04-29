@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine
 from app.models.base import Base
-from app.routers import topics, quiz, errors, assessment
+from app.routers import topics, quiz, errors, assessment, auth
 
 
 @asynccontextmanager
@@ -34,6 +34,7 @@ app.include_router(topics.router)
 app.include_router(quiz.router)
 app.include_router(errors.router)
 app.include_router(assessment.router)
+app.include_router(auth.router)
 
 
 @app.get("/")

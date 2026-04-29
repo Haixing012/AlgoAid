@@ -10,6 +10,7 @@ class AssessmentRecord(Base):
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     topic_id: Mapped[int] = mapped_column(sa.Integer, sa.ForeignKey("topics.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(sa.Integer, sa.ForeignKey("users.id"), nullable=True, comment="用户ID")
     session_id: Mapped[str] = mapped_column(sa.String(64), nullable=False, comment="会话ID")
     overall_score: Mapped[float] = mapped_column(sa.Float, nullable=False, comment="总体评分 0-100")
     weakness_areas: Mapped[dict] = mapped_column(JSON, nullable=False, comment="薄弱领域列表")

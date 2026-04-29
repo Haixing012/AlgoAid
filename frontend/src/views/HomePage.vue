@@ -1,7 +1,16 @@
 <template>
   <div class="home-page">
     <header class="home-header">
-      <h1 class="app-title cartoon-title">AlgoAid</h1>
+      <div class="header-top">
+        <h1 class="app-title cartoon-title">AlgoAid</h1>
+        <div class="user-area">
+          <template v-if="authStore.isLoggedIn">
+            <span class="user-email">{{ authStore.user?.email }}</span>
+            <button class="logout-btn" @click="handleLogout">退出</button>
+          </template>
+          <router-link v-else to="/login" class="login-link">登录</router-link>
+        </div>
+      </div>
       <p class="app-subtitle">AI Agent 开发知识刷题助手</p>
     </header>
 
@@ -49,11 +58,20 @@ import { onMounted } from 'vue'
 import { useTopicsStore } from '../stores/topics'
 import { useErrorsStore } from '../stores/errors'
 import { useAssessmentStore } from '../stores/assessment'
+import { useAuthStore } from '../stores/auth'
+import { useRouter } from 'vue-router'
 import TopicCard from '../components/TopicCard.vue'
 
+const router = useRouter()
 const topicsStore = useTopicsStore()
 const errorsStore = useErrorsStore()
 const assessmentStore = useAssessmentStore()
+const authStore = useAuthStore()
+
+function handleLogout() {
+  authStore.logout()
+  router.push('/login')
+}
 
 onMounted(() => {
   topicsStore.fetchTopics()
@@ -69,6 +87,36 @@ onMounted(() => {
 .home-header {
   text-align: center;
   padding: 24px 0 20px;
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.user-email {
+  font-size: 12px;
+  color: #636E72;
+}
+.logout-btn {
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: #999;
+  cursor: pointer;
+  font-family: inherit;
+}
+.login-link {
+  font-size: 13px;
+  color: #C44AFF;
+  text-decoration: none;
+  font-weight: 600;
 }
 .app-title {
   font-size: 36px;

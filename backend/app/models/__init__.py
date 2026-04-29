@@ -3,6 +3,7 @@ from app.models.topic import Topic
 from app.models.quiz import QuizQuestion, UserAnswer
 from app.models.error_notebook import ErrorNotebook
 from app.models.assessment import AssessmentRecord
+from app.models.user import User
 
 __all__ = [
     "Base",
@@ -11,4 +12,5 @@ __all__ = [
     "UserAnswer",
     "ErrorNotebook",
     "AssessmentRecord",
+    "User",
 ]
