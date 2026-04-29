@@ -1,8 +1,10 @@
 from typing import Dict, Optional
-from fastapi import APIRouter, Depends, Body
+from fastapi import APIRouter, Depends, Body, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, exists
 from app.database import get_db
+from app.models.quiz import QuizQuestion, UserAnswer
 from app.schemas.quiz import QuizSubmitRequest
 from app.services.quiz_service import generate_questions, submit_answers
 from app.services.assessment_service import evaluate_knowledge
@@ -17,10 +19,11 @@ async def generate_quiz(
     topic_slug: str,
     difficulty: str = "beginner",
     db: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_optional_user),
 ):
-    """生成 5 道题目，SSE 流式返回"""
+    """生成 5 道题目，优先从题库获取，SSE 流式返回"""
     return StreamingResponse(
-        generate_questions(topic_slug, difficulty, db),
+        generate_questions(topic_slug, difficulty, db, user_id=user.id if user else None),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -63,3 +66,39 @@ async def submit_and_evaluate(
     )
 
     return {**result, "assessment": assessment}
+
+
+@router.get("/session/{session_id}")
+async def get_session(
+    session_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_optional_user),
+):
+    """获取答题会话信息，用于页面刷新后恢复"""
+    result = await db.execute(
+        select(QuizQuestion).where(QuizQuestion.session_id == session_id).order_by(QuizQuestion.id)
+    )
+    questions = result.scalars().all()
+    if not questions:
+        raise HTTPException(status_code=404, detail="答题会话不存在或已过期")
+
+    # 检查是否已提交
+    submitted = await db.execute(
+        select(exists().where(UserAnswer.session_id == session_id))
+    )
+    already_submitted = submitted.scalar() or False
+
+    return {
+        "session_id": session_id,
+        "submitted": already_submitted,
+        "questions": [
+            {
+                "id": q.id,
+                "topic_id": q.topic_id,
+                "question_text": q.question_text,
+                "options": q.options,
+                "difficulty": q.difficulty,
+            }
+            for q in questions
+        ],
+    }

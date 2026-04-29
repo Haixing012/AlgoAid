@@ -11,6 +11,7 @@ QUIZ_GENERATION_PROMPT = ChatPromptTemplate.from_messages([
         """为主题 "{topic_name}" 生成 5 道 {difficulty} 难度的选择题。
 
 主题描述：{topic_description}
+{search_context}
 
 要求：
 1. 每道题 4 个选项（A/B/C/D）

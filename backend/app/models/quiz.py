@@ -16,6 +16,7 @@ class QuizQuestion(Base):
     correct_answer: Mapped[str] = mapped_column(sa.String(10), nullable=False, comment="正确答案 A/B/C/D")
     explanation: Mapped[str] = mapped_column(sa.Text, nullable=False, comment="正确解析")
     difficulty: Mapped[str] = mapped_column(sa.String(20), default="beginner", comment="难度")
+    bank_question_id: Mapped[int] = mapped_column(sa.Integer, sa.ForeignKey("question_bank.id"), nullable=True, comment="关联题库ID")
     created_at: Mapped[datetime] = mapped_column(sa.DateTime, default=sa.func.now())
 
 

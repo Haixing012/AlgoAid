@@ -65,13 +65,13 @@
 
 ## 9. 集成与测试
 
-- [ ] 9.1 编写后端 API 测试（pytest + httpx）
-- [ ] 9.2 编写前端组件测试（Vitest + Vue Test Utils）
-- [ ] 9.3 端到端流程测试（选主题 → 答题 → 错题本 → AI 评估）
+- [x] 9.1 编写后端 API 测试（pytest + httpx）
+- [x] 9.2 编写前端组件测试（Vitest + Vue Test Utils）
+- [x] 9.3 端到端流程测试（选主题 → 答题 → 错题本 → AI 评估）
 - [x] 9.4 编写数据库初始化种子脚本
 
 ## 10. 部署与文档
 
-- [ ] 10.1 编写项目 README（安装、配置、运行说明）
-- [ ] 10.2 编写 Conda 环境配置脚本（environment.yml）
+- [x] 10.1 编写项目 README（安装、配置、运行说明）
+- [x] 10.2 编写 Conda 环境配置脚本（environment.yml）
 - [x] 10.3 配置前后端开发服务器启动脚本

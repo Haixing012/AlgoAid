@@ -42,6 +42,11 @@ const routes = [
     name: 'Register',
     component: () => import('../views/RegisterPage.vue'),
   },
+  {
+    path: '/done-questions',
+    name: 'DoneQuestions',
+    component: () => import('../views/DoneQuestionsPage.vue'),
+  },
 ]
 
 const router = createRouter({

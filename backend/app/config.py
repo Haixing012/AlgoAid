@@ -7,6 +7,9 @@ class Settings(BaseSettings):
     deepseek_api_key: str = ""
     deepseek_model: str = "deepseek-chat"
 
+    # Tavily
+    tavily_api_key: str = ""
+
     # JWT
     jwt_secret_key: str = "algoaid-secret-key-change-in-production"
     jwt_algorithm: str = "HS256"

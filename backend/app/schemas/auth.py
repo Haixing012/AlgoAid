@@ -19,5 +19,6 @@ class AuthResponse(BaseModel):
 class UserInfo(BaseModel):
     id: int
     email: str
+    knowledge_level: str = "beginner"
 
     model_config = {"from_attributes": True}

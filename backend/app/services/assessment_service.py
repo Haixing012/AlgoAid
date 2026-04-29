@@ -6,6 +6,7 @@ from app.models.assessment import AssessmentRecord
 from app.models.topic import Topic
 from app.services.llm_service import llm
 from app.prompts.assessment_prompts import ASSESSMENT_PROMPT
+from loguru import logger
 
 
 async def evaluate_knowledge(
@@ -18,6 +19,7 @@ async def evaluate_knowledge(
     user_id: Optional[int] = None,
 ) -> dict:
     """评估用户知识水平"""
+    logger.info("评估开始 | session: {} | 正确: {}/{}", session_id, correct_count, total)
     topic_result = await db.execute(select(Topic).where(Topic.id == topic_id))
     topic = topic_result.scalar_one_or_none()
     topic_name = topic.name if topic else "未知主题"
@@ -68,6 +70,9 @@ async def evaluate_knowledge(
         await db.commit()
         await db.refresh(record)
 
+        logger.info("评估完成 | session: {} | 得分: {}% | 知识等级: {} | 推荐难度: {}",
+                     session_id, percentage, level, recommended_difficulty)
+
         return {
             "id": record.id,
             "topic_id": record.topic_id,
@@ -81,6 +86,7 @@ async def evaluate_knowledge(
         }
 
     except Exception as e:
+        logger.error("评估失败 | session: {} | 错误: {}", session_id, str(e))
         raise Exception(f"评估失败: {str(e)}")
 
 
