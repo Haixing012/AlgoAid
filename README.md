@@ -15,16 +15,13 @@
 - **后端**：Python FastAPI + LangChain + SQLAlchemy + MySQL
 - **前端**：Vue 3 + Pinia + Vue Router + Tailwind CSS
 - **AI**：DeepSeek V4 API
-- **环境**：Conda (ollma)
+- **环境**：Conda
 
 ## 快速开始
 
 ### 1. 配置环境
 
 ```bash
-# 激活 Conda 环境
-conda activate ollma
-
 # 安装前端依赖
 cd frontend && npm install
 ```
